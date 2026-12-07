@@ -56,7 +56,9 @@
 
 ## 사진 (IndexedDB `fd_photos`, 버전 1, store `photos`, keyPath `id`)
 
-`{ id: 'ph_…', full: Blob(JPEG, 긴 변 최대 1600px), thumb: Blob(JPEG, 정사각 360px) }`
+- 사진: `{ id: 'ph_…', full: Blob(JPEG, 긴 변 최대 1600px), thumb: Blob(JPEG, 정사각 360px) }`
+- 영상: `{ id: 'vd_…', full: Blob(원본 영상 그대로, type은 video/…), thumb: Blob(JPEG, 첫 장면 정사각 360px) }`. 한 개 100MB까지. type이 비어 있던 파일은 확장자로 video/quicktime 또는 video/mp4를 붙여 담는다.
+- 영상도 방문의 `photos` 목록에 사진과 섞여 들어간다. 따로 필드가 없고, **id가 `vd_`로 시작하면 영상**이다. 그래서 방문 기록 모양은 바뀌지 않았다.
 
 ## 백업 파일
 
@@ -70,7 +72,8 @@
   `photos`에는 어떤 방문이든 쓰고 있는 사진만 담는다.
 - 1판: `{ app: 'food-diary', version: 1(또는 없음), exportedAt, places: [1판 기록], photos }`. 불러올 때 2판으로 바꾼다.
 - `app`이 `food-diary`가 아니거나 `places`가 배열이 아니면 "음식기록 백업 파일이 아니에요", `version`이 2보다 큰 숫자면 "더 새 버전에서 만든 백업이라 불러올 수 없어요", JSON이 아니면 "읽을 수 없는 파일이에요"로 거절한다.
-- 사진 값은 `data:image/`로 시작하는 문자열만 받는다. 아니면 그 사진은 건너뛴다.
+- 사진 값은 `data:image/`로 시작하는 문자열만 받는다. id가 `vd_`인 영상은 `full`이 `data:video/`여도 받는다(썸네일은 그림). 아니면 그 항목은 건너뛴다. 영상이 든 백업은 영상 크기의 약 1.3배만큼 커진다.
+- 영상을 넣기 전 판의 앱으로 영상이 든 백업을 불러오면 영상은 건너뛴다(방문의 id는 남고, 그 칸만 비어 보인다).
 
 ## 카카오에서 쓰는 값
 
